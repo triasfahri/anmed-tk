@@ -1,6 +1,6 @@
 # Ringkasan Deskriptif Data MBG di X
 
-Sumber: validasi dari `raw_data_MBG.jsonl` (data mentah), statistik deskriptif dari `posts_preprocessed.jsonl` (hasil preprocessing, 35.714 baris, ID sama dengan data mentah), dihitung lewat `deskriptif_tk2.ipynb`. Angka laporan TK2 hanya dipakai sebagai pembanding di bagian 6.
+Sumber: validasi dari `raw_data_MBG.jsonl` (data mentah), statistik deskriptif dari `posts_preprocessed.jsonl` (hasil preprocessing, 35.714 baris, ID sama dengan data mentah), dihitung lewat `deskriptif_tk2.py`. Angka laporan TK2 hanya dipakai sebagai pembanding di bagian 6.
 
 ## 1. Jumlah unggahan dan kualitas data
 
