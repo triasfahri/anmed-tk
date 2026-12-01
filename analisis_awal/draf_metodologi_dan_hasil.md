@@ -1,6 +1,6 @@
 # Persiapan dan Validasi Data
 
-Unggahan X tentang Makan Bergizi Gratis (MBG) dikumpulkan dalam dua batch. Batch `month_wide` mencari tujuh kata kunci pada 22 bulan kueri (Januari 2025–Oktober 2026, UTC) dengan batas 300 hasil per jendela kata kunci–bulan. Batch `slot_sample` mengambil sampel melalui slot enam jam pada jendela yang mencapai batas tersebut. Seluruh angka di bagian ini dihitung dari berkas data mentah `raw_data_MBG.jsonl` dan hasil preprocessing `posts_preprocessed.jsonl` melalui notebook `deskriptif_tk2.ipynb`.
+Unggahan X tentang Makan Bergizi Gratis (MBG) dikumpulkan dalam dua batch. Batch `month_wide` mencari tujuh kata kunci pada 22 bulan kueri (Januari 2025–Oktober 2026, UTC) dengan batas 300 hasil per jendela kata kunci–bulan. Batch `slot_sample` mengambil sampel melalui slot enam jam pada jendela yang mencapai batas tersebut. Validasi dihitung dari data mentah `raw_data_MBG.jsonl`, sedangkan seluruh statistik deskriptif dihitung dari dataset hasil preprocessing `posts_preprocessed.jsonl` melalui notebook `deskriptif_tk2.ipynb`. Preprocessing tidak membuang baris: kedua berkas memuat 35.714 unggahan dengan ID yang sama.
 
 Pada tingkat unggahan, ID disimpan sebagai string. ID ganda berarti satu pengenal tercatat lebih dari sekali. Teks identik berarti unggahan dengan ID berbeda yang isinya sama setelah URL dibuang, huruf dikecilkan, dan spasi dirapikan. Unggahan berteks identik tetap dipakai untuk analisis waktu dan engagement karena masing-masing memiliki waktu dan metrik sendiri. Untuk BERTopic, setiap kelompok teks identik diwakili satu unggahan.
 
@@ -79,9 +79,23 @@ Engagement sangat miring ke kanan: rata-rata likes 874,7 sedangkan median 13, da
 
 Terdapat 11.952 akun unik, 72,9% di antaranya hanya mengunggah satu kali. Sepuluh akun teratas menyumbang 12,5% unggahan, 100 akun teratas 33,2%, dan 500 akun teratas 52,1%. Pada batch bulanan, 66 dari 8.829 akun menyumbang 33,1% unggahan. Terdapat 61 akun berpengikut lebih dari satu juta yang menghasilkan 4.799 unggahan, sehingga suara akun media dan institusi berpotensi mendominasi. Analisis lanjutan sebaiknya membandingkan hasil dengan dan tanpa akun-akun tersebut.
 
+## Pola lanjutan
+
+**Gambar 3. Unggahan per minggu** (`unggahan_mingguan.png`) dan **Gambar 4. Heatmap hari dan jam** (`heatmap_hari_jam.png`). Median mingguan 343 unggahan (terendah 66, tertinggi 1.493). Januari–Oktober 2026 memuat 20.591 unggahan, naik 66,9% dari 12.339 pada periode yang sama tahun 2025; pada batch bulanan saja kenaikannya 50,0%. Jam tersibuk jatuh pada Senin pukul 12.00 WIB (511 unggahan). Hari terpadat, 25 Oktober 2026, memuat 703 unggahan (17,6 kali median harian) dengan hanya 28,7% unggahan asli, sehingga lonjakan itu didorong oleh balasan dan kutipan.
+
+**Gambar 5. Kata kunci sumber menurut bulan** (`heatmap_kata_kunci_bulan.png`). "mbg" (8.655), "makan bergizi gratis" (6.908), dan "sppg" (6.511) adalah kata kunci terbanyak. Kata kunci berbeda dalam jenis pembicaranya: "badan gizi nasional" dan "satuan pelayanan pemenuhan gizi" dikuasai akun berpengikut besar (median 319.709 dan 98.889) dengan sedikit balasan (12,9% dan 6,6%), sedangkan "embege" dan "sppg" didominasi balasan (54,8% dan 42,4%) dari akun kecil (median pengikut 860 dan 3.438). Volume dua kata kunci pertama naik tajam sejak September 2025.
+
+**Gambar 6. Kata terkait isu menurut bulan** (`isu_per_bulan.png`). Frasa terbanyak adalah *program makan*, *program mbg*, *kepala bgn*, *presiden prabowo*, dan *dapur mbg*. Antara 2025 dan 2026, kata *korupsi* naik dari 1,4% ke 4,8% dokumen, *kopdes* dari 0,1% ke 3,1%, dan *sudaryono* dari 0,03% ke 2,8%, sedangkan *keracunan* turun dari 11,0% ke 9,1%. Hitungan kata terkait isu pada 35.155 dokumen unik menempatkan porsi/menu (20,3%), sekolah/siswa (19,9%), dapur/mitra (12,6%), anggaran/dana (12,4%), dan keracunan (11,2%) di atas gaji/relawan (4,1%), korupsi (4,0%), harga/inflasi (3,5%), keterlambatan/distribusi (3,0%), dan kualitas makanan (2,8%). Kata "keracunan" memuncak pada September 2025 (38,5% dokumen) dan Mei 2025 (21,5%). Angka ini hanya hitungan kata untuk eksplorasi, bukan klasifikasi kategori kendala, yang ditetapkan lewat BERTopic.
+
+**Ciri unggahan.** Tautan ada pada 65,4% unggahan asli tetapi 12,0% balasan, sedangkan sebutan akun ada pada 89,5% balasan. Hashtag lebih sering muncul pada batch bulanan (21,0%) daripada batch slot (7,9%). Seluruh tautan berbentuk `t.co`, sehingga domain tujuan tidak dapat dianalisis.
+
+**Distribusi engagement.** Sebaran likes: 8,4% nol, 38,2% 1–10, 26,2% 11–100, 16,8% 101–1.000, 8,2% 1.001–10.000, dan 2,3% di atas 10.000. Satu persen unggahan teratas memegang 39,0% seluruh likes dan 10% teratas 91,3%. Hubungan pengikut dan likes lemah (Spearman 0,08): median likes tertinggi ada pada akun berpengikut 10–100 ribu (83), sedangkan akun di atas satu juta pengikut hanya 5. Unggahan dengan likes terbanyak (115.929) berasal dari akun berpengikut 5.324, sehingga popularitas unggahan tidak ditentukan ukuran akun.
+
+**Profil akun.** Sebanyak 74 akun (0,6%) dengan lebih dari 50 unggahan menyumbang 30,0% seluruh unggahan, sementara 77,6% akun hanya aktif satu bulan. Dari sepuluh akun paling aktif, tujuh berpengikut jutaan, enam aktif di seluruh 22 bulan, dan tujuh hampir seluruhnya mengunggah konten asli (kemungkinan akun media atau institusi). Ada lima akun dengan lebih dari 50 unggahan dan median pengikut di bawah 500 (683 unggahan); salah satunya memiliki 254 unggahan, 14 pengikut, dan 97,6% balasan. Ini indikasi awal akun otomatis dan perlu diperiksa manual. Sebanyak 3.123 akun hanya muncul di batch slot.
+
 ## Keterbatasan
 
 - Batas 300 hasil membuat jumlah unggahan per bulan mencerminkan cakupan pengambilan, bukan intensitas percakapan.
 - Batch bulanan condong ke unggahan populer, sehingga engagement tidak dibandingkan lintas batch.
-- Kata kunci sumber hanya tercatat untuk batch slot; pada batch bulanan, kata kunci hanya dapat ditelusuri dari kolom `query`.
+- Setiap unggahan hanya tercatat pada satu kata kunci sumber, sehingga unggahan yang memuat beberapa kata kunci tidak dapat dihitung ganda.
 - Unggahan yang dihapus sebelum pengumpulan tidak terjaring, dan pengguna X tidak mewakili seluruh masyarakat.
