@@ -12,3 +12,10 @@ __pycache__/
 .venv/
 *.pyc
 .DS_Store
+
+# rq2 outputs containing tweet text
+outputs/rq2/*posts*.csv
+outputs/rq2/*sheet*.csv
+outputs/rq2/*sample*.csv
+outputs/rq2/*.xlsx
+outputs/dataset_with_topics.csv
