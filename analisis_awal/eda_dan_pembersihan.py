@@ -3,17 +3,11 @@
 Alur: data mentah -> EDA awal -> pembersihan bertahap (dengan hitungan baris tiap tahap)
       -> EDA sesudah pembersihan -> simpan CSV.
 
-Jalankan dari mana saja:
-    python analisis_awal/eda_dan_pembersihan.py
-
-Masukan : raw_data_MBG.jsonl (cari di preprocessing/ lalu ~/Downloads; atau set MBG_DATA)
-          preprocessing/collection_log.csv (untuk penanda jendela kena batas)
-Keluaran: data/bersih/   (folder data/ sudah di-.gitignore, jadi tidak ikut ke GitHub)
+Output: data/bersih/   (folder data/ sudah di-.gitignore, jadi tidak ikut ke GitHub)
           data_bersih_semua.csv      semua unggahan valid (untuk RQ2 dan RQ3)
           data_bersih_topik.csv      satu dokumen per kelompok teks identik (untuk RQ1 / BERTopic)
           ringkasan_pembersihan.csv  jumlah baris sebelum dan sesudah tiap tahap
 
-Hanya butuh pandas. Bio dan skor juri (bio, judge_score, on_topic) tidak ikut ke keluaran.
 """
 import hashlib
 import html
