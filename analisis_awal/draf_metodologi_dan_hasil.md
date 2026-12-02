@@ -99,3 +99,54 @@ Terdapat 11.952 akun unik, 72,9% di antaranya hanya mengunggah satu kali. Sepulu
 - Batch bulanan condong ke unggahan populer, sehingga engagement tidak dibandingkan lintas batch.
 - Setiap unggahan hanya tercatat pada satu kata kunci sumber, sehingga unggahan yang memuat beberapa kata kunci tidak dapat dihitung ganda.
 - Unggahan yang dihapus sebelum pengumpulan tidak terjaring, dan pengguna X tidak mewakili seluruh masyarakat.
+
+# Langkah 3 — Pemodelan topik MBG (RQ1)
+
+Pemodelan memakai `data_bersih_topik.csv` hasil pembersihan Yuka, berisi 35.155 dokumen unik. Unit pemodelannya adalah satu dokumen per `topic_document_id`. Kolom `text_embed` mempertahankan urutan dan konteks kalimat untuk embedding multibahasa MiniLM. Sebutan akun dan tautan disamarkan pada teks yang masuk ke model dan tabel tinjauan. Kolom seperti likes, batch, dan tanggal tersedia untuk analisis berikutnya.
+
+UMAP memetakan embedding ke lima dimensi dengan 15 tetangga, jarak kosinus, dan seed 42. HDBSCAN membentuk kelompok berdasarkan kepadatan. Ukuran minimum 80 dokumen (sekitar 0,23% korpus) dipakai sebagai titik awal untuk mencari pola berulang yang cukup besar untuk ditinjau. Nilai `min_samples=10` mengatur syarat kepadatan secara terpisah dari ukuran minimum klaster. Jumlah topik mengikuti hasil pengelompokan dan ID −1 menandai outlier. c-TF-IDF menyusun istilah representatif berupa unigram dan bigram dengan stopword dari pembersihan awal. Negasi seperti *tidak*, *belum*, dan *bukan* dipertahankan.
+
+RQ1 dijawab dengan membaca kata representatif, unggahan terpilih model, dan sampel acak dari tiap topik. Setiap topik diberi label dan alasan relevansi. Kode relevansi `kendala` dipakai jika tema utamanya terkait hambatan pelaksanaan MBG. Kode `konteks_umum` dipakai untuk tema seperti sosialisasi atau dukungan umum. Kode `campuran` menandai klaster yang perlu ditinjau lagi. Hitungan dokumen unik dipakai untuk prevalensi topik. Jika hanya CSV dokumen unik tersedia, kolom `dup_group_size` menyediakan hitungan unggahan yang diwakili oleh tiap kelompok.
+
+# Langkah 4 — Evaluasi dan validasi BERTopic
+
+Koherensi dihitung dengan NPMI per topik dari ko-kemunculan pasangan istilah representatif di dalam dokumen korpus. Pasangan yang tidak pernah muncul bersama diberi nilai −1. Rata-rata model memberi bobot yang sama pada setiap topik. NPMI mengukur keterkaitan istilah. Kesesuaian isi unggahan dan relevansi terhadap kendala MBG diperiksa lewat pembacaan sampel.
+
+Dua anggota kelompok membaca secara independen hingga 25 dokumen acak per topik dari sampel yang sama. Isi kolom `sesuai` dengan 1 jika tema utama unggahan sesuai dengan label, 0 jika tidak sesuai, atau kosong jika penilaian belum dilakukan. Gunakan kolom catatan untuk mendokumentasikan alasan. Ringkasan mencatat jumlah pasangan lengkap, persentase kesepakatan, proporsi dokumen yang dinilai sesuai oleh keduanya, dan Cohen’s kappa keseluruhan bila dapat dihitung. Setelah penilaian independen disimpan, bahas perbedaan pada `perbedaan_penilai.csv`. Ukuran kesesuaian sampel ini mengevaluasi interpretasi klaster.
+
+Outlier diperiksa lewat jumlah dan proporsi dokumen, perbandingan menurut batch dan jenis unggahan, serta pembacaan hingga 25 unggahan. Topik yang jarang, pesan singkat yang bergantung pada konteks, dan unggahan di luar fokus merupakan contoh yang perlu dibedakan saat membaca sampel.
+
+## Menjalankan analisis
+
+Jalankan perintah berikut dari root repo.
+
+```bash
+python -m pip install -r analisis_awal/requirements_topik.txt
+python analisis_awal/topik_mbg.py \
+  --topic-csv "$HOME/Downloads/data_bersih_topik.csv" --embedding-cache
+python analisis_awal/topik_mbg.py --ringkas-validasi
+```
+
+Jalankan perintah terakhir setelah kedua lembar penilaian diisi. Gunakan `--device mps` jika ingin memakai GPU Apple yang mendukung MPS. Keluaran ada di `data/topik/`. Buka `ringkasan_topik.csv` dan `prevalensi_topik.png` untuk distribusi topik, `evaluasi_model.json` untuk metrik, `unggahan_representatif.csv` dan `label_topik.csv` untuk penamaan, serta `profil_outlier.csv` dan `sampel_outlier.csv` untuk audit. `dokumen_bertopik.csv` memuat ID topik beserta metadata setiap dokumen unik. Untuk mengembalikan ID topik ke baris unggahan individual, sertakan CSV dari pembersihan yang sama dengan `--all-csv`. Gunakan `--output-dir` berbeda untuk eksperimen dengan parameter pengelompokan baru.
+
+## Hasil pemodelan dan evaluasi awal
+
+BERTopic menghasilkan 54 klaster yang mencakup 19.674 dari 35.155 dokumen unik (56,0%). Setelah membaca kata representatif, contoh yang dipilih model, dan sampel awal, 13 klaster ditandai sementara sebagai kendala implementasi. Ketigabelas klaster itu mencakup 7.156 dokumen unik (20,4% korpus). Sebanyak 29 klaster memiliki tema campuran, 10 memuat konteks umum, dan dua berada di luar topik. Kedua klaster di luar topik muncul dari penggunaan singkatan *bgn* untuk *bangun tidur*.
+
+| ID | Topik kendala dengan dokumen terbanyak | Dokumen unik | % korpus | NPMI |
+|---|---|---:|---:|---:|
+| 0 | Keamanan pangan dan dugaan keracunan | 2.784 | 7,92% | 0,277 |
+| 1 | Anggaran pendidikan dan beban sekolah | 1.627 | 4,63% | 0,270 |
+| 8 | Dugaan korupsi dan penyidikan tata kelola | 566 | 1,61% | 0,599 |
+| 9 | Alokasi dan penyerapan anggaran | 548 | 1,56% | 0,267 |
+| 13 | Sertifikasi higiene dan penutupan dapur | 433 | 1,23% | 0,297 |
+
+Jumlah dokumen di atas mengukur seberapa sering tema muncul dalam korpus yang terkumpul. Tema pangan mencakup beberapa pembahasan yang dapat dibedakan dari konteks unggahan, seperti laporan dugaan keracunan (topik 0), sertifikasi dapur (13), mutu menu (38), dan pertanggungjawaban setelah insiden (45). Temuan yang mengacu pada insiden atau dugaan mencerminkan isi unggahan di X.
+
+NPMI rata-rata adalah 0,235 dengan rentang −0,396 hingga 0,656. Sebagai contoh, topik 8 memiliki NPMI 0,599 dan tiga sampel awalnya mengacu pada dugaan korupsi MBG. Topik 48 memiliki NPMI mendekati nol dan hanya satu dari tiga sampelnya secara langsung mengaitkan korupsi dengan MBG. Skor per topik disajikan bersama istilah dan label agar pembaca dapat meninjau kualitas interpretasinya.
+
+Pemeriksaan asisten terhadap tiga dokumen tambahan dari masing-masing 14 kandidat awal menemukan 32 dari 42 dokumen sesuai dengan label awal. Kandidat 36, yang awalnya diberi label kekerasan, memiliki nol kecocokan dari tiga sampel tambahan dan ditandai sebagai campuran dengan label *Insiden viral dan perilaku pelaksana*. Kandidat 24 dan 48 masing-masing memiliki satu kecocokan dari tiga dan perlu diprioritaskan saat validasi independen. Penilaian dari dua anggota kelompok serta Cohen’s kappa masih menunggu pengisian lembar validasi. Angka 32 dari 42 merangkum pemeriksaan awal atas kandidat kendala.
+
+Sebanyak 15.481 dokumen unik (44,0%) termasuk outlier. Proporsinya 49,1% pada balasan, 46,8% pada kutipan, dan 40,6% pada unggahan asli. Dari 25 outlier yang ditinjau asisten, 14 disandikan memuat indikasi kendala, tujuh berupa sindiran atau kurang konteks, dan empat berisi konteks umum. Beberapa contoh kendala membahas penyaluran ketika libur sekolah, keluhan kualitas menu, dan koordinasi mitra. Tingginya proporsi outlier dan adanya tema relevan dalam sampel menunjukkan bahwa peta klaster mencakup sebagian pembicaraan tentang kendala. Hitungan sampel bersifat eksploratif.
+
+Tabel berlabel dan catatan per topik tersedia di `data/topik/label_topik.csv`. Keputusan untuk 42 dokumen yang diperiksa tersimpan di `data/topik/cek_awal_asisten.csv`. Pengodean 25 outlier tersimpan di `data/topik/audit_sampel_outlier.csv`.
