@@ -1,0 +1,5 @@
+varian,spearman_vs_utama,bulan_puncak_kendala,puncak_pct
+utama (35.714 unggahan),1.0,2025-09,39.1
+batch month_wide saja,0.986,2025-09,41.9
+dokumen unik saja,0.997,2025-09,39.2
+penyebut tanpa outlier,0.989,2025-09,64.1

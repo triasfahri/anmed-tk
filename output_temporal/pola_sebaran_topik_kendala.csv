@@ -1,0 +1,14 @@
+topic_id,label,unggahan,bulan_aktif,bulan_puncak_jumlah,pct_unggahan_di_bulan_puncak,jumlah_episode_lonjakan,bulan_berbeda_dengan_lonjakan,pola
+0,Keamanan pangan dan dugaan keracunan,2810,21,2025-09,17.2,3,3,berulang
+1,Anggaran pendidikan dan beban sekolah,1632,22,2026-01,12.6,2,2,berulang
+8,Dugaan korupsi dan penyidikan tata kelola,577,16,2026-06,33.8,3,3,berulang
+9,Alokasi dan penyerapan anggaran,557,21,2026-03,8.3,1,1,persisten
+13,Sertifikasi higiene dan penutupan dapur,440,17,2025-09,14.5,3,3,berulang
+24,Keselamatan kendaraan distribusi di sekolah,223,5,2025-12,79.8,1,1,terpusat
+28,Pengawasan publik dan evaluasi MBG,175,15,2026-06,10.3,0,0,tersebar rendah
+30,Pengadaan motor listrik BGN,171,5,2026-04,52.6,1,1,terpusat
+31,Persaingan alokasi anggaran layanan publik,166,15,2025-02,7.8,0,0,tersebar rendah
+38,Mutu menu dan makanan yang dilaporkan tidak layak,138,10,2026-03,15.2,0,0,tersebar rendah
+41,Penolakan pelajar di Papua,125,6,2025-02,51.2,1,1,terpusat
+45,Permintaan maaf dan respons atas insiden pangan,108,7,2025-09,19.4,0,0,tersebar rendah
+48,Kritik korupsi dan integritas pelaksanaan,97,9,2026-07,13.4,0,0,tersebar rendah
